@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeZone — Formulário dos Players</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06080f; --surface:#0b0f1c; --surface2:#0f1525;
+  --border:#1c2540; --border2:#263050;
+  --blue:#1E90FF; --cyan:#00E5FF; --red:#FF3D6B; --gold:#FFB800; --green:#00E676;
+  --text:#c8d4f0; --muted:#4a5a80; --white:#f0f4ff;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);font-family:'Barlow',sans-serif;color:var(--text);min-height:100vh;position:relative;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(30,144,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(30,144,255,0.04) 1px,transparent 1px);background-size:52px 52px;animation:gridPulse 8s ease-in-out infinite;pointer-events:none;z-index:0;}
+@keyframes gridPulse{0%,100%{opacity:0.6;}50%{opacity:1;}}
+body::after{content:'';position:fixed;top:-200px;left:50%;transform:translateX(-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(30,144,255,0.08) 0%,transparent 70%);pointer-events:none;z-index:0;}
+
+.progress-wrap{position:fixed;top:0;left:0;right:0;height:2px;background:var(--border);z-index:100;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width 0.4s ease;width:0%;}
+
+.wrapper{position:relative;z-index:1;max-width:700px;margin:0 auto;padding:40px 20px 80px;}
+
+/* HEADER */
+.header{text-align:center;margin-bottom:40px;animation:fadeDown 0.7s cubic-bezier(0.16,1,0.3,1) both;}
+.logo-tag{display:inline-flex;align-items:center;gap:8px;margin-bottom:18px;padding:6px 16px;border:1px solid var(--border2);border-radius:2px;background:rgba(30,144,255,0.05);}
+.logo-tag span{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:4px;color:var(--blue);text-transform:uppercase;}
+.header h1{font-family:'Rajdhani',sans-serif;font-size:clamp(28px,7vw,46px);font-weight:700;color:var(--white);text-transform:uppercase;letter-spacing:2px;line-height:0.95;margin-bottom:6px;}
+.header h1 em{font-style:normal;color:var(--cyan);}
+.header .subtitle{font-size:13px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-top:12px;}
+.header-line{width:60px;height:2px;background:linear-gradient(90deg,var(--blue),var(--cyan));margin:16px auto 0;border-radius:1px;}
+
+.intro-card{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:3px;padding:18px 20px;margin-bottom:30px;font-size:13px;line-height:1.7;color:var(--muted);animation:fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.1s both;}
+.intro-card strong{color:var(--text);font-weight:600;}
+
+/* WEBHOOK CONFIG */
+.webhook-card{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:3px;padding:18px 20px;margin-bottom:30px;animation:fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.12s both;}
+.webhook-card .wh-label{font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:3px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.webhook-card .wh-label svg{flex-shrink:0;}
+.webhook-input-wrap{display:flex;gap:8px;align-items:center;}
+.webhook-input-wrap input{flex:1;background:#070c18;border:1px solid var(--border);border-radius:2px;color:var(--white);font-family:'Barlow',sans-serif;font-size:13px;padding:10px 12px;outline:none;transition:border-color 0.2s;}
+.webhook-input-wrap input:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,184,0,0.07);}
+.webhook-save-btn{padding:10px 18px;background:rgba(255,184,0,0.12);border:1px solid var(--gold);border-radius:2px;color:var(--gold);font-family:'Rajdhani',sans-serif;font-weight:700;font-size:12px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;white-space:nowrap;transition:all 0.2s;}
+.webhook-save-btn:hover{background:rgba(255,184,0,0.22);}
+.wh-status{font-size:11px;margin-top:6px;letter-spacing:1px;min-height:16px;}
+.wh-status.ok{color:var(--green);}
+.wh-status.err{color:var(--red);}
+
+/* SECTION CARDS */
+.form-section{background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:22px;margin-bottom:20px;animation:fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) both;}
+.section-tag{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:4px;color:var(--blue);text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:10px;}
+.section-tag .s-icon{font-size:15px;line-height:1;}
+.section-tag::after{content:'';flex:1;height:1px;background:var(--border);}
+
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.field-grid.cols-3{grid-template-columns:1fr 1fr 1fr;}
+.field-grid.single{grid-template-columns:1fr;}
+.field{display:flex;flex-direction:column;gap:5px;}
+label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;font-weight:600;}
+input[type="text"],input[type="number"],input[type="tel"],select,textarea{
+  background:#070c18;border:1px solid var(--border);border-radius:2px;color:var(--white);
+  font-family:'Barlow',sans-serif;font-size:14px;padding:10px 12px;outline:none;
+  transition:border-color 0.2s,box-shadow 0.2s;width:100%;
+}
+input[type="text"]:focus,input[type="number"]:focus,input[type="tel"]:focus,select:focus,textarea:focus{
+  border-color:var(--blue);box-shadow:0 0 0 2px rgba(30,144,255,0.08);
+}
+select option{background:#0b0f1c;}
+textarea{resize:vertical;min-height:90px;line-height:1.5;}
+
+/* RADIO GROUPS */
+.radio-group{display:flex;flex-direction:column;gap:6px;margin-top:2px;}
+.radio-group.inline{flex-direction:row;flex-wrap:wrap;gap:8px;}
+.radio-opt{display:flex;align-items:center;gap:10px;padding:9px 13px;border:1px solid var(--border);border-radius:2px;cursor:pointer;transition:all 0.15s;background:#070c18;}
+.radio-opt:hover{border-color:var(--border2);background:rgba(30,144,255,0.04);}
+.radio-opt input[type="radio"]{display:none;}
+.r-dot{width:14px;height:14px;border:1px solid var(--muted);border-radius:50%;flex-shrink:0;transition:all 0.15s;position:relative;}
+.r-dot::after{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--cyan);opacity:0;transition:opacity 0.15s;}
+.radio-opt input[type="radio"]:checked ~ .r-dot{border-color:var(--blue);}
+.radio-opt input[type="radio"]:checked ~ .r-dot::after{opacity:1;}
+.radio-opt:has(input[type="radio"]:checked){border-color:var(--blue);background:rgba(30,144,255,0.06);}
+.radio-opt span{font-size:13px;color:var(--text);line-height:1.4;}
+.radio-opt:has(input[type="radio"]:checked) span{color:var(--white);}
+
+/* CHECKBOX GROUPS */
+.check-group{display:flex;flex-direction:column;gap:6px;margin-top:2px;}
+.check-opt{display:flex;align-items:flex-start;gap:10px;padding:9px 13px;border:1px solid var(--border);border-radius:2px;cursor:pointer;transition:all 0.15s;background:#070c18;}
+.check-opt:hover{border-color:var(--border2);background:rgba(30,144,255,0.04);}
+.check-opt input[type="checkbox"]{display:none;}
+.c-box{width:14px;height:14px;border:1px solid var(--muted);border-radius:2px;flex-shrink:0;margin-top:2px;transition:all 0.15s;position:relative;}
+.c-box::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--cyan);opacity:0;transition:opacity 0.15s;}
+.check-opt input[type="checkbox"]:checked ~ .c-box{border-color:var(--blue);background:rgba(30,144,255,0.15);}
+.check-opt input[type="checkbox"]:checked ~ .c-box::after{opacity:1;}
+.check-opt:has(input[type="checkbox"]:checked){border-color:var(--blue);background:rgba(30,144,255,0.06);}
+.check-opt span{font-size:13px;color:var(--text);line-height:1.4;}
+.check-opt:has(input[type="checkbox"]:checked) span{color:var(--white);}
+
+/* SLIDER (autoavaliação) */
+.slider-field{display:flex;flex-direction:column;gap:6px;}
+.slider-label-row{display:flex;justify-content:space-between;align-items:center;}
+.slider-val{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:var(--cyan);min-width:24px;text-align:right;}
+input[type="range"]{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:linear-gradient(to right,var(--blue) 0%,var(--blue) 50%,var(--border2) 50%,var(--border2) 100%);outline:none;cursor:pointer;border:none;padding:0;box-shadow:none;}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--cyan);border:2px solid var(--bg);box-shadow:0 0 8px rgba(0,229,255,0.4);cursor:pointer;}
+input[type="range"]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--cyan);border:2px solid var(--bg);cursor:pointer;}
+
+/* SUBMIT */
+.submit-section{text-align:center;margin-top:40px;animation:fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) 0.5s both;}
+.submit-btn{padding:14px 52px;background:var(--blue);border:none;border-radius:2px;font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#fff;cursor:pointer;transition:all 0.2s;}
+.submit-btn:hover{background:var(--cyan);color:var(--bg);box-shadow:0 0 30px rgba(0,229,255,0.35);transform:translateY(-1px);}
+.submit-note{font-size:11px;color:var(--muted);margin-top:12px;letter-spacing:1px;}
+
+/* RESULT OVERLAY */
+.result-overlay{display:none;position:fixed;inset:0;background:rgba(6,8,15,0.96);z-index:200;align-items:center;justify-content:center;padding:20px;animation:fadeIn 0.3s ease;}
+.result-overlay.show{display:flex;}
+.result-card{background:var(--surface);border:1px solid var(--border2);border-top:2px solid var(--cyan);border-radius:4px;padding:40px;max-width:540px;width:100%;text-align:center;animation:scaleIn 0.4s cubic-bezier(0.16,1,0.3,1) both;max-height:90vh;overflow:auto;}
+@keyframes scaleIn{from{opacity:0;transform:scale(0.92);}to{opacity:1;transform:scale(1);}}
+.result-icon{font-size:48px;margin-bottom:14px;display:block;}
+.result-title{font-family:'Rajdhani',sans-serif;font-size:26px;font-weight:700;color:var(--white);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;}
+.result-sent{font-size:14px;color:var(--green);margin-bottom:8px;display:none;}
+.result-desc{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:20px;}
+.sending{display:none;color:var(--blue);font-size:14px;margin:14px 0;}
+.spinner{display:inline-block;width:15px;height:15px;border:2px solid rgba(30,144,255,0.3);border-top-color:var(--blue);border-radius:50%;animation:spin 0.8s linear infinite;vertical-align:middle;margin-right:8px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.report-out{display:none;background:#070c18;border:1px solid var(--border);border-radius:3px;padding:16px;text-align:left;font-size:12px;color:var(--muted);white-space:pre-wrap;max-height:220px;overflow:auto;margin:16px 0;font-family:'Barlow',monospace;line-height:1.5;}
+.r-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px;}
+.r-btn{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:13px;letter-spacing:1px;text-transform:uppercase;padding:12px 22px;border-radius:2px;cursor:pointer;transition:all 0.2s;border:none;}
+.r-btn.primary{background:var(--blue);color:#fff;}
+.r-btn.primary:hover{background:var(--cyan);color:var(--bg);}
+.r-btn.secondary{background:transparent;color:var(--muted);border:1px solid var(--border2);}
+.r-btn.secondary:hover{color:var(--text);}
+.r-btn.copy{background:var(--surface2);color:var(--cyan);border:1px solid var(--cyan);display:none;}
+.r-btn.copy:hover{background:rgba(0,229,255,0.1);}
+
+@keyframes fadeDown{from{opacity:0;transform:translateY(-20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@media(max-width:560px){
+  .field-grid{grid-template-columns:1fr!important;}
+  .result-card{padding:28px 18px;}
+  .radio-group.inline{flex-direction:column;}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;}}
+</style>
+</head>
+<body>
+<div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo-tag"><span>SafeZone Esports</span></div>
+    <h1>Formulário dos <em>Players</em></h1>
+    <div class="subtitle">SafeZone · Preencha com atenção</div>
+    <div class="header-line"></div>
+  </div>
+
+  <div class="intro-card">
+    <strong>Olá, player!</strong> Preencha o formulário abaixo com atenção. As informações são usadas pela staff para montar treinos, acompanhar sua evolução e estruturar melhor a equipe. Quanto mais completo, melhor.
+  </div>
+
+  <!-- WEBHOOK CONFIG -->
+  <div class="webhook-card" style="display:none;">
+    <div class="wh-label">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Staff · Discord Webhook (oculto ao candidato)
+    </div>
+    <div class="webhook-input-wrap">
+      <input type="text" id="webhook-url" placeholder="https://discord.com/api/webhooks/..." autocomplete="off">
+      <button class="webhook-save-btn" onclick="saveWebhook()">Salvar</button>
+    </div>
+    <div class="wh-status" id="wh-status"></div>
+  </div>
+
+  <!-- 1. DADOS PESSOAIS -->
+  <div class="form-section" style="border-top:2px solid var(--blue);">
+    <div class="section-tag"><span class="s-icon">🦊</span> Dados Pessoais</div>
+    <div class="field-grid" style="margin-bottom:14px;">
+      <div class="field">
+        <label>Nome completo</label>
+        <input type="text" id="f-nome" placeholder="Seu nome">
+      </div>
+      <div class="field">
+        <label>Nick / Apelido</label>
+        <input type="text" id="f-nick" placeholder="Como te chamam">
+      </div>
+      <div class="field">
+        <label>Idade</label>
+        <input type="number" id="f-idade" placeholder="Ex: 19" min="13" max="40">
+      </div>
+      <div class="field">
+        <label>Cidade / Estado</label>
+        <input type="text" id="f-cidade" placeholder="Ex: São Paulo / SP">
+      </div>
+      <div class="field">
+        <label>WhatsApp</label>
+        <input type="tel" id="f-whatsapp" placeholder="(XX) 9XXXX-XXXX">
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. PERFIL COMPETITIVO -->
+  <div class="form-section" style="border-top:2px solid var(--red);">
+    <div class="section-tag" style="color:var(--red);"><span class="s-icon">🎯</span> Perfil Competitivo
+      <style>.form-section:nth-child(4) .section-tag::after{background:var(--border);}</style>
+    </div>
+    <div class="field-grid" style="margin-bottom:14px;">
+      <div class="field">
+        <label>Elo atual</label>
+        <select id="f-elo-atual">
+          <option value="">Selecionar</option>
+          <option>Ferro</option><option>Bronze</option><option>Prata</option>
+          <option>Ouro</option><option>Platina</option><option>Diamante</option>
+          <option>Ascendente</option><option>Imortal 1</option><option>Imortal 2</option>
+          <option>Imortal 3</option><option>Radiante</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Pico de elo</label>
+        <select id="f-elo-pico">
+          <option value="">Selecionar</option>
+          <option>Ferro</option><option>Bronze</option><option>Prata</option>
+          <option>Ouro</option><option>Platina</option><option>Diamante</option>
+          <option>Ascendente</option><option>Imortal 1</option><option>Imortal 2</option>
+          <option>Imortal 3</option><option>Radiante</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Há quanto tempo joga Valorant?</label>
+        <select id="f-tempo">
+          <option value="">Selecionar</option>
+          <option>Menos de 6 meses</option><option>6 meses – 1 ano</option>
+          <option>1 – 2 anos</option><option>2 – 3 anos</option><option>Mais de 3 anos</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-grid" style="margin-bottom:14px;">
+      <div class="field">
+        <label>Já jogou Premier?</label>
+        <div class="radio-group inline">
+          <label class="radio-opt"><input type="radio" name="f-premier" value="Sim"><div class="r-dot"></div><span>Sim</span></label>
+          <label class="radio-opt"><input type="radio" name="f-premier" value="Não"><div class="r-dot"></div><span>Não</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Já jogou campeonato?</label>
+        <div class="radio-group inline">
+          <label class="radio-opt"><input type="radio" name="f-camp" value="Sim"><div class="r-dot"></div><span>Sim</span></label>
+          <label class="radio-opt"><input type="radio" name="f-camp" value="Não"><div class="r-dot"></div><span>Não</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Objetivo dentro da SafeZone <span style="color:var(--muted)">(pode marcar mais de um)</span></label>
+      <div class="check-group" style="margin-top:4px;">
+        <label class="check-opt"><input type="checkbox" name="f-obj" value="Subir de elo"><div class="c-box"></div><span>Subir de elo</span></label>
+        <label class="check-opt"><input type="checkbox" name="f-obj" value="Jogar Premier"><div class="c-box"></div><span>Jogar Premier</span></label>
+        <label class="check-opt"><input type="checkbox" name="f-obj" value="Jogar campeonatos"><div class="c-box"></div><span>Jogar campeonatos</span></label>
+        <label class="check-opt"><input type="checkbox" name="f-obj" value="Entrar na Prime"><div class="c-box"></div><span>Entrar na Prime</span></label>
+        <label class="check-opt"><input type="checkbox" name="f-obj" value="Virar coach/staff futuramente"><div class="c-box"></div><span>Virar coach / staff futuramente</span></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. FUNÇÕES E AGENTES -->
+  <div class="form-section" style="border-top:2px solid var(--cyan);">
+    <div class="section-tag"><span class="s-icon">🎮</span> Funções e Agentes</div>
+
+    <div class="field-grid" style="margin-bottom:14px;">
+      <div class="field">
+        <label>Função Principal</label>
+        <div class="radio-group">
+          <label class="radio-opt"><input type="radio" name="f-func-pri" value="Duelista"><div class="r-dot"></div><span>Duelista</span></label>
+          <label class="radio-opt"><input type="radio" name="f-func-pri" value="Iniciador"><div class="r-dot"></div><span>Iniciador</span></label>
+          <label class="radio-opt"><input type="radio" name="f-func-pri" value="Controlador"><div class="r-dot"></div><span>Controlador</span></label>
+          <label class="radio-opt"><input type="radio" name="f-func-pri" value="Sentinela"><div class="r-dot"></div><span>Sentinela</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Função Secundária</label>
+        <div class="radio-group">
+          <label class="radio-opt"><input type="radio" name="f-func-sec" value="Duelista"><div class="r-dot"></div><span>Duelista</span></label>
+          <label class="radio-opt"><input type="radio" name="f-func-sec" value="Iniciador"><div class="r-dot"></div><span>Iniciador</span></label>
+          <label class="radio-opt"><input type="radio" name="f-func-sec" value="Controlador"><div class="r-dot"></div><span>Controlador</span></label>
+          <label class="radio-opt"><input type="radio" name="f-func-sec" value="Sentinela"><div class="r-dot"></div><span>Sentinela</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-grid cols-3" style="margin-bottom:14px;">
+      <div class="field">
+        <label>Top 3 Agentes</label>
+        <input type="text" id="f-agentes-top" placeholder="Ex: Jett, Raze, Neon">
+      </div>
+      <div class="field">
+        <label>Melhor Mapa</label>
+        <input type="text" id="f-mapa-melhor" placeholder="Ex: Ascent">
+      </div>
+      <div class="field">
+        <label>Pior Mapa</label>
+        <input type="text" id="f-mapa-pior" placeholder="Ex: Lotus">
+      </div>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label>Agente que mais gosta de jogar</label>
+        <input type="text" id="f-agente-mais" placeholder="Ex: Jett">
+      </div>
+      <div class="field">
+        <label>Agente que menos gosta de jogar</label>
+        <input type="text" id="f-agente-menos" placeholder="Ex: Sage">
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. SETUP -->
+  <div class="form-section" style="border-top:2px solid var(--gold);">
+    <div class="section-tag" style="color:var(--gold);"><span class="s-icon">🖥️</span> Setup</div>
+
+    <div class="field-grid" style="margin-bottom:14px;">
+      <div class="field">
+        <label>Monitor — Hz</label>
+        <input type="text" id="f-hz" placeholder="Ex: 144Hz, 240Hz">
+      </div>
+      <div class="field">
+        <label>Monitor — Resolução</label>
+        <input type="text" id="f-resolucao" placeholder="Ex: 1920x1080">
+      </div>
+      <div class="field">
+        <label>Processador (CPU)</label>
+        <input type="text" id="f-cpu" placeholder="Ex: Ryzen 5 5600">
+      </div>
+      <div class="field">
+        <label>Placa de Vídeo (GPU)</label>
+        <input type="text" id="f-gpu" placeholder="Ex: RTX 3060">
+      </div>
+      <div class="field">
+        <label>Memória RAM</label>
+        <input type="text" id="f-ram" placeholder="Ex: 16GB DDR4">
+      </div>
+    </div>
+
+    <div class="field-grid" style="margin-bottom:14px;">
+      <div class="field">
+        <label>Mouse — Modelo</label>
+        <input type="text" id="f-mouse" placeholder="Ex: Logitech G Pro X">
+      </div>
+      <div class="field">
+        <label>Mouse — DPI</label>
+        <input type="text" id="f-dpi" placeholder="Ex: 800">
+      </div>
+    </div>
+
+    <div class="field-grid cols-3" style="margin-bottom:14px;">
+      <div class="field">
+        <label>Sensibilidade Valorant</label>
+        <input type="text" id="f-sens" placeholder="Ex: 0.35">
+      </div>
+      <div class="field">
+        <label>Scoped Sensitivity</label>
+        <input type="text" id="f-scoped" placeholder="Ex: 1.0">
+      </div>
+      <div class="field">
+        <label>FPS Médio</label>
+        <input type="text" id="f-fps" placeholder="Ex: 200">
+      </div>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label>Internet</label>
+        <div class="radio-group inline">
+          <label class="radio-opt"><input type="radio" name="f-internet" value="Cabo"><div class="r-dot"></div><span>Cabo</span></label>
+          <label class="radio-opt"><input type="radio" name="f-internet" value="Wi-Fi"><div class="r-dot"></div><span>Wi-Fi</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Ping Médio (ms)</label>
+        <input type="text" id="f-ping" placeholder="Ex: 15ms">
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. AUTOAVALIAÇÃO -->
+  <div class="form-section" style="border-top:2px solid var(--green);">
+    <div class="section-tag" style="color:var(--green);"><span class="s-icon">📊</span> Autoavaliação <span style="font-size:10px;color:var(--muted);letter-spacing:2px;font-weight:400;text-transform:uppercase;">De 1 a 10</span></div>
+
+    <div class="field-grid">
+      <div class="slider-field field">
+        <div class="slider-label-row"><label>Mira</label><span class="slider-val" id="v-mira">5</span></div>
+        <input type="range" id="s-mira" min="1" max="10" value="5" oninput="updSlider(this,'v-mira')">
+      </div>
+      <div class="slider-field field">
+        <div class="slider-label-row"><label>Comunicação</label><span class="slider-val" id="v-comm">5</span></div>
+        <input type="range" id="s-comm" min="1" max="10" value="5" oninput="updSlider(this,'v-comm')">
+      </div>
+      <div class="slider-field field">
+        <div class="slider-label-row"><label>Trabalho em Equipe</label><span class="slider-val" id="v-team">5</span></div>
+        <input type="range" id="s-team" min="1" max="10" value="5" oninput="updSlider(this,'v-team')">
+      </div>
+      <div class="slider-field field">
+        <div class="slider-label-row"><label>Game Sense</label><span class="slider-val" id="v-gs">5</span></div>
+        <input type="range" id="s-gs" min="1" max="10" value="5" oninput="updSlider(this,'v-gs')">
+      </div>
+      <div class="slider-field field">
+        <div class="slider-label-row"><label>Mentalidade</label><span class="slider-val" id="v-mental">5</span></div>
+        <input type="range" id="s-mental" min="1" max="10" value="5" oninput="updSlider(this,'v-mental')">
+      </div>
+      <div class="slider-field field">
+        <div class="slider-label-row"><label>Consistência</label><span class="slider-val" id="v-consist">5</span></div>
+        <input type="range" id="s-consist" min="1" max="10" value="5" oninput="updSlider(this,'v-consist')">
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. PERGUNTA PRINCIPAL -->
+  <div class="form-section" style="border-top:2px solid var(--red);border-left:3px solid var(--red);">
+    <div class="section-tag" style="color:var(--red);"><span class="s-icon">⭐</span> A Pergunta Principal</div>
+    <div class="field single">
+      <label>O que você acredita que mais te impede de evoluir hoje?</label>
+      <div class="check-group" style="margin-top:8px;margin-bottom:12px;">
+        <label class="check-opt"><input type="checkbox" name="f-impedimento" value="Mira"><div class="c-box"></div><span>Mira</span></label>
+        <label class="check-opt"><input type="checkbox" name="f-impedimento" value="Comunicação"><div class="c-box"></div><span>Comunicação</span></label>
+        <label class="check-opt"><input type="checkbox" name="f-impedimento" value="Nervosismo"><div class="c-box"></div><span>Nervosismo</span></label>
+        <label class="check-opt"><input type="checkbox" name="f-impedimento" value="Setup"><div class="c-box"></div><span>Setup</span></label>
+        <label class="check-opt"><input type="checkbox" name="f-impedimento" value="Posicionamento"><div class="c-box"></div><span>Posicionamento</span></label>
+        <label class="check-opt"><input type="checkbox" name="f-impedimento" value="Tomada de decisão"><div class="c-box"></div><span>Tomada de decisão</span></label>
+      </div>
+      <label>Quer detalhar? <span style="color:var(--muted)">(opcional mas vale muito)</span></label>
+      <textarea id="f-impedimento-detalhe" placeholder="Descreva com suas palavras o que sente que trava seu progresso..."></textarea>
+    </div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="submit-section">
+    <button class="submit-btn" onclick="submitForm()">Enviar Formulário</button>
+    <p class="submit-note">Suas respostas serão enviadas diretamente para a staff da SafeZone</p>
+  </div>
+
+</div>
+
+<!-- RESULT OVERLAY -->
+<div class="result-overlay" id="result-overlay">
+  <div class="result-card">
+    <span class="result-icon">🦊</span>
+    <div class="result-title">Formulário Enviado</div>
+    <div class="result-sent" id="r-sent">✓ Respostas recebidas no Discord com sucesso!</div>
+    <div class="result-desc" id="r-desc">Valeu! A staff já recebeu suas informações.</div>
+    <div class="sending" id="sending"><span class="spinner"></span>Enviando para o Discord...</div>
+    <div class="report-out" id="report-out"></div>
+    <div class="r-btns">
+      <button class="r-btn copy" id="copy-btn" onclick="copyReport()">Copiar Respostas</button>
+      <button class="r-btn secondary" onclick="restartForm()">Novo Preenchimento</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── WEBHOOK ─────────────────────────────────────────────────────────
+  let WEBHOOK = 'https://discord.com/api/webhooks/1513667327613468772/6PV49v7V5yODXuBjr-P770aujPuB5ZzFAt5ZR1zSj5jI6l8Ebwe2gUdFdXPQSytnuJ1X';
+  document.getElementById('webhook-url').value = WEBHOOK;
+
+  function saveWebhook(){
+    const url = document.getElementById('webhook-url').value.trim();
+    const st = document.getElementById('wh-status');
+    if(!url.startsWith('https://discord.com/api/webhooks/')){
+      st.textContent = '⚠ URL inválida — deve começar com https://discord.com/api/webhooks/';
+      st.className = 'wh-status err'; return;
+    }
+    WEBHOOK = url;
+    localStorage.setItem('sz_webhook', url);
+    st.textContent = '✓ Webhook salvo localmente.';
+    st.className = 'wh-status ok';
+  }
+
+  // ── SLIDERS ──────────────────────────────────────────────────────────
+  function updSlider(el, valId){
+    document.getElementById(valId).textContent = el.value;
+    const pct = (el.value - 1) / 9 * 100;
+    el.style.background = `linear-gradient(to right, var(--blue) 0%, var(--blue) ${pct}%, var(--border2) ${pct}%, var(--border2) 100%)`;
+  }
+  document.querySelectorAll('input[type="range"]').forEach(s=>{
+    const pct=(s.value-1)/9*100;
+    s.style.background=`linear-gradient(to right,var(--blue) 0%,var(--blue) ${pct}%,var(--border2) ${pct}%,var(--border2) 100%)`;
+  });
+
+  // ── PROGRESS BAR ─────────────────────────────────────────────────────
+  const REQUIRED_IDS = ['f-nome','f-nick','f-idade','f-cidade','f-whatsapp'];
+  const REQUIRED_SEL = ['f-elo-atual','f-elo-pico','f-tempo'];
+  const REQUIRED_RADIO = ['f-premier','f-camp','f-func-pri','f-func-sec','f-internet'];
+  const TOTAL_P = REQUIRED_IDS.length + REQUIRED_SEL.length + REQUIRED_RADIO.length;
+
+  document.addEventListener('input', updateProgress);
+  document.addEventListener('change', updateProgress);
+  function updateProgress(){
+    let done = 0;
+    REQUIRED_IDS.forEach(id=>{ if(document.getElementById(id)?.value?.trim()) done++; });
+    REQUIRED_SEL.forEach(id=>{ if(document.getElementById(id)?.value) done++; });
+    REQUIRED_RADIO.forEach(n=>{ if(document.querySelector(`input[name="${n}"]:checked`)) done++; });
+    document.getElementById('progress-bar').style.width = (done/TOTAL_P*100)+'%';
+  }
+
+  // ── HELPERS ───────────────────────────────────────────────────────────
+  function v(id){ return (document.getElementById(id)?.value||'').trim() || '—'; }
+  function r(name){ const el=document.querySelector(`input[name="${name}"]:checked`); return el?el.value:'—'; }
+  function checks(name){
+    const els=[...document.querySelectorAll(`input[name="${name}"]:checked`)];
+    return els.length?els.map(e=>e.value).join(', '):'—';
+  }
+  function slider(id){ return document.getElementById(id)?.value||'5'; }
+
+  // ── BUILD REPORT ──────────────────────────────────────────────────────
+  function buildReport(){
+    return [
+      '🦊 SAFEZONE — FORMULÁRIO DOS PLAYERS',
+      '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+      '',
+      '👤 DADOS PESSOAIS',
+      `Nome: ${v('f-nome')}`,
+      `Nick: ${v('f-nick')}`,
+      `Idade: ${v('f-idade')}`,
+      `Cidade/Estado: ${v('f-cidade')}`,
+      `WhatsApp: ${v('f-whatsapp')}`,
+      '',
+      '🎯 PERFIL COMPETITIVO',
+      `Elo Atual: ${v('f-elo-atual')}  |  Pico: ${v('f-elo-pico')}`,
+      `Tempo de jogo: ${v('f-tempo')}`,
+      `Já jogou Premier: ${r('f-premier')}  |  Campeonato: ${r('f-camp')}`,
+      `Objetivos: ${checks('f-obj')}`,
+      '',
+      '🎮 FUNÇÕES E AGENTES',
+      `Função Principal: ${r('f-func-pri')}  |  Secundária: ${r('f-func-sec')}`,
+      `Top 3 Agentes: ${v('f-agentes-top')}`,
+      `Melhor Mapa: ${v('f-mapa-melhor')}  |  Pior: ${v('f-mapa-pior')}`,
+      `Agente favorito: ${v('f-agente-mais')}  |  Que menos gosta: ${v('f-agente-menos')}`,
+      '',
+      '🖥️ SETUP',
+      `Monitor: ${v('f-hz')} — ${v('f-resolucao')}`,
+      `CPU: ${v('f-cpu')}  |  GPU: ${v('f-gpu')}  |  RAM: ${v('f-ram')}`,
+      `Mouse: ${v('f-mouse')} @ ${v('f-dpi')} DPI`,
+      `Sens: ${v('f-sens')}  |  Scoped: ${v('f-scoped')}  |  FPS: ${v('f-fps')}`,
+      `Internet: ${r('f-internet')}  |  Ping: ${v('f-ping')}`,
+      '',
+      '📊 AUTOAVALIAÇÃO (1–10)',
+      `Mira: ${slider('s-mira')}  |  Comunicação: ${slider('s-comm')}  |  Trabalho em Equipe: ${slider('s-team')}`,
+      `Game Sense: ${slider('s-gs')}  |  Mentalidade: ${slider('s-mental')}  |  Consistência: ${slider('s-consist')}`,
+      '',
+      '⭐ O QUE TE IMPEDE DE EVOLUIR',
+      `Categorias: ${checks('f-impedimento')}`,
+      `Detalhe: ${v('f-impedimento-detalhe')}`,
+      '',
+      '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+      'SafeZone Esports'
+    ].join('\n');
+  }
+
+  // ── SUBMIT ────────────────────────────────────────────────────────────
+  async function submitForm(){
+    const nick = v('f-nick');
+    if(nick==='—'||!document.getElementById('f-nick').value.trim()){
+      alert('Por favor, preencha pelo menos seu Nick antes de enviar.');
+      document.getElementById('f-nick').focus(); return;
+    }
+
+    const overlay = document.getElementById('result-overlay');
+    overlay.classList.add('show');
+
+    if(WEBHOOK && WEBHOOK.startsWith('https://discord.com/api/webhooks/')){
+      document.getElementById('sending').style.display = 'block';
+      try{
+        const fields = [
+          {name:'👤 Dados', value: `**Nick:** ${v('f-nick')}\n**Nome:** ${v('f-nome')}\n**Idade:** ${v('f-idade')}\n**Cidade:** ${v('f-cidade')}\n**WhatsApp:** ${v('f-whatsapp')}`, inline:false},
+          {name:'🎯 Competitivo', value: `**Elo:** ${v('f-elo-atual')} | **Pico:** ${v('f-elo-pico')}\n**Tempo:** ${v('f-tempo')}\n**Premier:** ${r('f-premier')} | **Camp:** ${r('f-camp')}\n**Obj:** ${checks('f-obj')}`, inline:false},
+          {name:'🎮 Funções', value: `**Principal:** ${r('f-func-pri')} | **Sec:** ${r('f-func-sec')}\n**Top 3:** ${v('f-agentes-top')}\n**Melhor mapa:** ${v('f-mapa-melhor')} | **Pior:** ${v('f-mapa-pior')}`, inline:false},
+          {name:'🖥️ Setup', value: `${v('f-hz')} | ${v('f-resolucao')}\nCPU: ${v('f-cpu')} | GPU: ${v('f-gpu')}\nMouse: ${v('f-mouse')} @ ${v('f-dpi')} DPI\nSens: ${v('f-sens')} | FPS: ${v('f-fps')} | Ping: ${v('f-ping')}`, inline:false},
+          {name:'📊 Autoavaliação', value: `Mira: **${slider('s-mira')}** | Comm: **${slider('s-comm')}** | Team: **${slider('s-team')}**\nGS: **${slider('s-gs')}** | Mental: **${slider('s-mental')}** | Consist: **${slider('s-consist')}**`, inline:false},
+          {name:'⭐ Impedimentos', value: `${checks('f-impedimento')}\n\n${v('f-impedimento-detalhe')}`.slice(0,1024), inline:false}
+        ];
+        const payload = {
+          username:'SafeZone · Recrutamento',
+          embeds:[{
+            title:`🦊 Formulário dos Players — ${v('f-nick')}`,
+            description:`**${v('f-nome')}** enviou o formulário.`,
+            color:0x1E90FF,
+            fields,
+            timestamp:new Date().toISOString(),
+            footer:{text:'SafeZone Esports · Formulário dos Players'}
+          }]
+        };
+        const res = await fetch(WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        document.getElementById('sending').style.display='none';
+        if(res.ok){
+          document.getElementById('r-sent').style.display='block';
+          document.getElementById('r-desc').textContent='Obrigado! A equipe SafeZone vai analisar suas respostas e entrar em contato.';
+        } else { enableManual(); }
+      } catch(e){ document.getElementById('sending').style.display='none'; enableManual(); }
+    } else {
+      enableManual();
+    }
+  }
+
+  function enableManual(){
+    document.getElementById('r-desc').textContent='Webhook não configurado. Copie suas respostas abaixo e envie no Discord da SafeZone.';
+    const out = document.getElementById('report-out');
+    out.textContent = buildReport();
+    out.style.display = 'block';
+    document.getElementById('copy-btn').style.display = 'inline-block';
+  }
+
+  function copyReport(){
+    const txt = document.getElementById('report-out').textContent || buildReport();
+    navigator.clipboard.writeText(txt).then(()=>{
+      const b = document.getElementById('copy-btn');
+      b.textContent='✓ Copiado!';
+      setTimeout(()=>b.textContent='Copiar Respostas', 2500);
+    });
+  }
+
+  function restartForm(){
+    if(!confirm('Limpar todas as respostas e recomeçar?')) return;
+    document.getElementById('result-overlay').classList.remove('show');
+    document.querySelectorAll('input[type="radio"],input[type="checkbox"]').forEach(i=>i.checked=false);
+    document.querySelectorAll('input[type="text"],input[type="number"],input[type="tel"],textarea').forEach(i=>i.value='');
+    document.querySelectorAll('select').forEach(s=>s.selectedIndex=0);
+    document.querySelectorAll('input[type="range"]').forEach(s=>{s.value=5;updSlider(s,s.id.replace('s-','v-'));});
+    document.getElementById('report-out').style.display='none';
+    document.getElementById('copy-btn').style.display='none';
+    document.getElementById('r-sent').style.display='none';
+    document.getElementById('r-desc').textContent='Aguarde o contato da equipe SafeZone. Fique de olho no seu WhatsApp e Discord.';
+    document.getElementById('progress-bar').style.width='0%';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+</script>
+</body>
+</html>
